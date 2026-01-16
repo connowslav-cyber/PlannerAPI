@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+            .logo h1 {
+                color: #333;
+                font-size: 28px;
+                margin-bottom: 5px;
+            }
+
+            .logo p {
+                color: #666;
+                font-size: 16px;
+            }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: #333;
+                font-weight: 600;
+                font-size: 14px;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 14px;
+                border: 2px solid #e0e0e0;
+                border-radius: 10px;
+                font-size: 16px;
+                transition: border-color 0.3s;
+            }
+
+                .form-group input:focus {
+                    outline: none;
+                    border-color: #667eea;
+                }
+
+        .login-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+            .login-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+            }
+
+            .login-button:active {
+                transform: translateY(0);
+            }
+
+        .footer-links {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+            .footer-links a {
+                color: #667eea;
+                text-decoration: none;
+                font-size: 14px;
+                transition: color 0.3s;
+            }
+
+                .footer-links a:hover {
+                    color: #764ba2;
+                    text-decoration: underline;
+                }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .logo h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>Система планирования</h1>
+            <p>Войдите в свой аккаунт</p>
+        </div>
+
+        <form class="login-form" id="loginForm">
+            <div class="form-group">
+                <label for="username">Логин</label>
+                <input type="text"
+                       id="username"
+                       placeholder="Введите ваш логин"
+                       autocomplete="username"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password"
+                       id="password"
+                       placeholder="Введите ваш пароль"
+                       autocomplete="current-password"
+                       required>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <button type="submit" class="login-button">Войти</button>
+        </form>
+
+        <div class="footer-links">
+            <a href="#" onclick="alert('Функционал восстановления пароля находится в разработке')">Забыли пароль?</a>
+            <a href="#" onclick="alert('Функционал регистрации находится в разработке')">Регистрация</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Очищаем предыдущие ошибки
+            errorMessage.textContent = '';
+
+            // Простая валидация (без проверки на сервере)
+            if (!username.trim() || !password.trim()) {
+                errorMessage.textContent = 'Пожалуйста, заполните все поля';
+                return;
+            }
+
+            // Здесь можно добавить реальную проверку логина/пароля
+            // Для демонстрации просто переходим на index.html
+            window.location.href = 'index.html';
+        });
+
+        // Дополнительная функция для демонстрации
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('password').focus();
+            }
+        });
+
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Автозаполнение для демонстрации (удалите в реальном проекте)
+        window.addEventListener('DOMContentLoaded', function() {
+            // Для удобства тестирования предзаполняем поля
+            document.getElementById('username').value = 'demo_user';
+            document.getElementById('password').value = 'password123';
+        });
+    </script>
+</body>
+</html>

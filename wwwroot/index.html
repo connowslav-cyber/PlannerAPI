@@ -1,0 +1,487 @@
+﻿<head>
+    <!-- ...other head tags -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://jqwidgets.com/public/jqwidgets/styles/jqx.base.css">
+    <script src="https://jqwidgets.com/public/jqwidgets/jqx-all.js"></script>
+</head>
+
+
+<script>
+    $(function() {
+        
+        var initResourceGrid = function () {
+        // initialize the jqxGrid
+            const source = {
+            datatype: 'json',
+            datafields: [
+                { name: 'uid', type: 'string' },
+                { name: 'name', type: 'string' },
+                { name: 'time_ins', type: 'date' },
+                { name: 'company_id', type: 'string' },
+                { name: 'latitude', type: 'number' },
+                { name: 'longitude', type: 'number' },
+
+            ],
+            id: 'uid',
+            url: '/Resource'
+            };
+
+            const dataAdapter = new $.jqx.dataAdapter(source);
+
+            $('#resourceGrid').jqxGrid({
+            width: '100%',
+            autoheight: true,
+            source: dataAdapter,
+            filterable: true, // enable filtering
+            sortable: true, // enable sorting
+            sortmode: 'multiple', // allow sorting on multiple columns     
+            groupable: true,   
+            showtoolbar: true,
+            rendertoolbar: function (statusbar) {
+                    // appends buttons to the status bar.
+                    var container = $("<div style='overflow: hidden; position: relative; margin: 5px;'></div>");
+                    var reloadButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Reload</span></div>");
+                    var clearButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Clear</span></div>");
+                    var generateButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Generate</span></div>");
+                    container.append(reloadButton);
+                    container.append(clearButton);
+                    container.append(generateButton);
+                    statusbar.append(container);
+
+                    reloadButton.jqxButton({  width: 65, height: 20 });
+                    clearButton.jqxButton({  width: 65, height: 20 });                    
+                    generateButton.jqxButton({  width: 65, height: 20 });
+
+                    reloadButton.click(function (event) {
+                        $('#resourceGrid').jqxGrid('updatebounddata', 'filter');
+                    });
+
+                    clearButton.click(function (event) {
+                        fetch('/Resource/ClearResources', {
+                        method: 'POST', 
+                    })
+                    });
+
+                    generateButton.click(function (event) {
+                        fetch('/Resource/GenerateResources', {
+                        method: 'POST', 
+                        })
+                    });
+
+                },
+
+            columns: [
+                { text: '№', datafield: '', width: '10', cellsrenderer: function (row, column, value) {return "<div style='margin:4px;'>" + (row + 1) + "</div>";}},                
+                { text: 'uid', datafield: 'uid', width: '20%' },
+                { text: 'name', datafield: 'name', width: '20%' },
+                { text: 'time_ins', datafield: 'time_ins', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' }, 
+                { text: 'company_id', datafield: 'company_id', width: '20%' },
+                { text: 'latitude', datafield: 'latitude', width: '20%' },
+                { text: 'longitude', datafield: 'longitude', width: '20%' },
+            ]
+         
+            });
+        }
+
+        var initTaskGrid = function () {
+        // initialize the jqxGrid
+        const source = {
+                datatype: 'json',
+                datafields: [
+                    { name: 'uid', type: 'string' },
+                    { name: 'name', type: 'string' },
+                    { name: 'time_ins', type: 'date' },
+                    { name: 'time_pref_start', type: 'date' },
+                    { name: 'time_pref_finish', type: 'date' },     
+                    { name: 'duration', type: 'int' },                                             
+                    { name: 'company_id', type: 'string' },
+                    { name: 'latitude', type: 'number' },
+                    { name: 'longitude', type: 'number' },
+
+                ],
+                id: 'uid',
+                url: '/Task'
+            };
+
+            const dataAdapter = new $.jqx.dataAdapter(source);
+
+            $('#taskGrid').jqxGrid({
+                width: '100%',
+                autoheight: true,
+                source: dataAdapter,
+                filterable: true, // enable filtering
+                sortable: true, // enable sorting
+                sortmode: 'multiple', // allow sorting on multiple columns     
+                groupable: true,     
+                showtoolbar: true,
+                rendertoolbar: function (statusbar) {
+                    // appends buttons to the status bar.
+                    var container = $("<div style='overflow: hidden; position: relative; margin: 5px;'></div>");
+                    var reloadButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Reload</span></div>");
+                    var clearButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Clear</span></div>");
+                    var generateButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Generate</span></div>");
+                    container.append(reloadButton);
+                    container.append(clearButton);
+                    container.append(generateButton);
+                    statusbar.append(container);
+
+                    reloadButton.jqxButton({  width: 65, height: 20 });
+                    clearButton.jqxButton({  width: 65, height: 20 });                    
+                    generateButton.jqxButton({  width: 65, height: 20 });
+
+                    reloadButton.click(function (event) {
+                        $('#taskGrid').jqxGrid('updatebounddata', 'filter');
+                    });
+
+                    clearButton.click(function (event) {
+                        fetch('/Task/ClearTasks', {
+                        method: 'POST', 
+                    })
+                    });
+
+                    generateButton.click(function (event) {
+                        fetch('/Task/GenerateTasks', {
+                        method: 'POST', 
+                        })
+                    });
+
+                },
+
+                columns: [
+                    { text: '№', datafield: '', width: '10', cellsrenderer: function (row, column, value) {return "<div style='margin:4px;'>" + (row + 1) + "</div>";}},                
+                    { text: 'uid', datafield: 'uid', width: '20%' },
+                    { text: 'name', datafield: 'name', width: '20%' },
+                    { text: 'time_ins', datafield: 'time_ins', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' }, 
+                    { text: 'time_pref_start', datafield: 'time_pref_start', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' },     
+                    { text: 'time_pref_finish', datafield: 'time_pref_finish', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' },     
+                    { text: 'duration', datafield: 'duration', width: '20%' },                                         
+                    { text: 'company_id', datafield: 'company_id', width: '20%' },
+                    { text: 'latitude', datafield: 'latitude', width: '20%' },
+                    { text: 'longitude', datafield: 'longitude', width: '20%' },
+
+                ]
+            });
+
+        }
+   
+        var initShiftGrid = function () {        
+        // initialize the jqxGrid
+            const source = {
+                datatype: 'json',
+                datafields: [
+                    { name: 'uid', type: 'string' },
+                    { name: 'name', type: 'string' },
+                    { name: 'owner', type: 'string' },
+                    { name: 'time_ins', type: 'date' },
+                    { name: 'resource_id', type: 'string' },                  
+                    { name: 'time_start', type: 'date' },
+                    { name: 'time_finish', type: 'date' },
+                ],
+                id: 'uid',
+                url: '/Shift'
+            };
+        
+            const dataAdapter = new $.jqx.dataAdapter(source);
+        
+            $('#shiftGrid').jqxGrid({
+                width: '100%',
+                autoheight: true,
+                source: dataAdapter,
+                filterable: true, // enable filtering
+                sortable: true, // enable sorting
+                sortmode: 'multiple', // allow sorting on multiple columns     
+                groupable: true,   
+                showtoolbar: true,
+                rendertoolbar: function (statusbar) {
+                    // appends buttons to the status bar.
+                    var container = $("<div style='overflow: hidden; position: relative; margin: 5px;'></div>");
+                    var reloadButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Reload</span></div>");
+                    var clearButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Clear</span></div>");
+                    var generateButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Generate</span></div>");
+                    container.append(reloadButton);
+                    container.append(clearButton);
+                    container.append(generateButton);
+                    statusbar.append(container);
+
+                    reloadButton.jqxButton({  width: 65, height: 20 });
+                    clearButton.jqxButton({  width: 65, height: 20 });                    
+                    generateButton.jqxButton({  width: 65, height: 20 });
+
+                    reloadButton.click(function (event) {
+                        $('#shiftGrid').jqxGrid('updatebounddata', 'filter');
+                    });
+
+                    clearButton.click(function (event) {
+                        fetch('/Shift/ClearShifts', {
+                        method: 'POST', 
+                    })
+                    });
+
+                    generateButton.click(function (event) {
+                        fetch('/Shift/GenerateShifts', {
+                        method: 'POST', 
+                        })
+                    });
+
+                },
+
+                columns: [
+                    { text: '№', datafield: '', width: '10', cellsrenderer: function (row, column, value) {return "<div style='margin:4px;'>" + (row + 1) + "</div>";}},                
+                    { text: 'uid', datafield: 'uid', width: '20%' },
+                    { text: 'name', datafield: 'name', width: '20%' },
+                    { text: 'owner', datafield: 'owner', width: '20%' },
+                    { text: 'time_ins', datafield: 'time_ins', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' }, 
+                    { text: 'resource_id', datafield: 'resource_id', width: '20%' },                  
+                    { text: 'time_start', datafield: 'time_start', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' },     
+                    { text: 'time_finish', datafield: 'time_finish', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' },
+                ]
+            });
+        }
+    
+
+        var initShiftTaskGrid = function () {
+            // initialize the jqxGrid
+            const source = {
+                datatype: 'json',
+                datafields: [
+                    { name: 'shift_id', type: 'string' },
+                    { name: 'shift_name', type: 'string' },
+                    { name: 'task_id', type: 'string' },  
+                    { name: 'task_name', type: 'string' },                                    
+                    { name: 'time_ins', type: 'date' },
+                    { name: 'time_sched_start', type: 'date' },
+                    { name: 'time_sched_finish', type: 'date' },     
+                    { name: 'idle_dur', type: 'int' },                    
+                ],
+                //id: 'shift_id',
+                url: '/ShiftTask/GetShiftTasks'
+            };
+        
+            const dataAdapter = new $.jqx.dataAdapter(source);
+        
+            $('#shiftTaskGrid').jqxGrid({
+                width: '100%',
+                autoheight: true,
+                source: dataAdapter,
+                filterable: true, // enable filtering
+                sortable: true, // enable sorting
+                sortmode: 'multiple', // allow sorting on multiple columns         $('#taskGrid').jqxGrid('updatebounddata', 'filter');
+                groupable: true,    
+                showaggregates: true,    
+                showstatusbar: true,
+                statusbarheight: 50,    
+                showtoolbar: true,
+                rendertoolbar: function (statusbar) {
+                    // appends buttons to the status bar.
+                    var container = $("<div style='overflow: hidden; position: relative; margin: 5px;'></div>");
+                    var reloadButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Reload</span></div>");
+                    var clearButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Clear</span></div>");
+                    var generateButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Start asinc</span></div>");
+                    var generateSButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Start sinc</span></div>");
+                    var stopButton = $("<div style='float: left; margin-left: 5px;'><span style='margin-left: 4px; position: relative; center: -3px;'>Stop</span></div>");
+                    var progressBar = $("<div style='float: left; margin-left: 5px;' id='jqxProgressBar'></div>");
+                    var timer = $("<div style='float: left; margin-top: 10px; margin-left: 5px;'><span id='timerText'>00:00:00</span></div>");
+                    var asincerrors = $("<div style='float: left; margin-top: 10px; margin-left: 5px;'><span id='asincerrorsText'>Asinc errors: 0</span></div>");                    
+                    
+                    
+                    container.append(reloadButton);
+                    container.append(clearButton);
+                    container.append(generateButton);
+                    container.append(generateSButton);                    
+                    container.append(stopButton);
+                    container.append(progressBar); 
+                    container.append(timer);       
+                    container.append(asincerrors);                                    
+                    statusbar.append(container);
+
+                    reloadButton.jqxButton({  width: 65, height: 20 });
+                    clearButton.jqxButton({  width: 65, height: 20 });                    
+                    generateButton.jqxButton({  width: 65, height: 20 });
+                    generateSButton.jqxButton({  width: 65, height: 20 });                    
+                    stopButton.jqxButton({  width: 65, height: 20 });                    
+
+                    // var renderText = function (text, value)
+                    // {
+                    //     if (value < 55)
+                    //     {
+                    //         return "<span style='color: #333;'>" + text + "</span>";
+                    //     }
+                    //     return "<span style='color: #fff;'>" + text + "</span>";
+                    // }                    
+
+                    progressBar.jqxProgressBar({ animationDuration: 0, showText: true, template: "primary", width: 250, height: 30, value: 0 });
+                    var timerElement = document.getElementById('timerText');   
+                    var asincerrorsElement = document.getElementById('asincerrorsText'); 
+
+                    var values = {};
+                    var addInterval = function (id, intervalStep)
+                    {
+                        values[id] = {value: 0};
+                        values[id].interval = setInterval(function ()
+                        {                        
+                            $.ajax({
+                                type: "GET",
+                                url: "/ShiftTask/Progress",
+                                success: function (response) {
+                                    values[id].value=response.progress;
+                                    asincerrorsElement.textContent = "Asinc errors: "+response.asincerrors;
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    console.log(textStatus, errorThrown);
+                                }
+                            });
+
+                            //values[id].value++;
+                            if (values[id].value == 100)
+                            {
+                                clearInterval(values[id].interval);
+                                clearInterval(values["timerText"].interval); //stop the timer when finish
+                            }
+                            $("#" + id).val(values[id].value);
+                        }, intervalStep);                        
+                    }
+
+
+                    var addTimerInterval = function (id, intervalStep)
+                    {
+                        var seconds = 0;
+                        var minutes = 0;
+                        var hours = 0;                        
+                        values[id] = {value: 0};
+                        values[id].interval = setInterval(function ()
+                        {                        
+                            seconds++;
+                            if (seconds === 60) {
+                                seconds = 0;
+                                minutes++;
+
+                                if (minutes === 60) {
+                                minutes = 0;
+                                hours++;
+                                }
+                            }
+
+                            // Format the time as HH:MM:SS
+                            var time = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+                            // Update the timer element
+                            timerElement.textContent = time;
+                        }, intervalStep);                        
+                    }
+
+
+
+
+                    // Function to pad single digits with leading zeros
+                    function pad(value) {
+                        return value < 10 ? `0${value}` : value;
+                    }
+
+                    reloadButton.click(function (event) {
+                        $('#shiftTaskGrid').jqxGrid('updatebounddata', 'filter');
+                    });
+
+                    clearButton.click(function (event) {
+                        fetch('/ShiftTask/ClearShiftTasks', {
+                        method: 'POST', 
+                    })
+                    });
+
+                    generateButton.click(function (event) {
+                        addInterval("jqxProgressBar", 10000);
+                        addTimerInterval("timerText", 1000); // Update timer every 1 second
+                        fetch('/ShiftTask/StartScheduler', {
+                        method: 'POST', 
+                        //success: alert("Finished!")
+                        })
+                    });
+
+                    generateSButton.click(function (event) {
+                        addInterval("jqxProgressBar", 10000);
+                        addTimerInterval("timerText", 1000); // Update timer every 1 second                        
+                        fetch('/ShiftTask/StartScheduler?sinc=true', {
+                        method: 'POST', 
+                        })
+                    });                    
+
+                    stopButton.click(function (event) {
+                        clearInterval(values["jqxProgressBar"].interval);
+                        clearInterval(values["timerText"].interval); //stop the timer when finish
+                        fetch('/ShiftTask/StopScheduler', {
+                        method: 'POST', 
+                        })
+                    });                    
+
+                },
+                
+                columns: [
+                    { text: '№', datafield: '', width: '10', cellsrenderer: function (row, column, value) {return "<div style='margin:4px;'>" + (row + 1) + "</div>";}},                
+                    { text: 'shift_id', datafield: 'shift_id', width: '20%' },
+                    { text: 'shift_name', datafield: 'shift_name', width: '20%' },
+                    { text: 'task_id', datafield: 'task_id', width: '20%' },
+                    { text: 'task_name', datafield: 'task_name', width: '20%' },                
+                    { text: 'time_ins', datafield: 'time_ins', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' }, 
+                    { text: 'time_sched_start', datafield: 'time_sched_start', width: '20%', cellsformat: 'dd-MM-yyyy HH:mm:ss' },     
+                    { text: 'idle_dur', datafield: 'idle_dur', width: '20%',  aggregates: ['sum'], 
+                    aggregatesrenderer: function (aggregates) {var renderString = 'Total: ' + aggregates.sum; return renderString; } },                       
+                ]
+            });
+        }
+
+        var initWidgets = function (tab) {
+                switch (tab) {
+                    case 0:
+                        initResourceGrid();
+                        break;
+                    case 1:
+                        initTaskGrid();
+                        break;                    
+                    case 2:
+                        initShiftGrid();
+                        break;
+                    case 3:
+                        initShiftTaskGrid();
+                        break;
+                }
+            }
+        $('#tabs').jqxTabs({ width: '100%', height: '100%',  initTabContent: initWidgets });
+
+    });
+
+</script>
+
+<body>
+
+    <div id='tabs'>
+        <ul>
+            <li>
+                Resources
+            </li>  
+            <li>
+                Tasks
+            </li>                         
+            <li>
+                Shifts
+            </li>
+            <li>
+                Schedule
+            </li>
+        </ul>
+        <div style="overflow: hidden;">
+            <div style="border:none;" id="resourceGrid">
+            </div>
+        </div>
+        <div style="overflow: hidden;">
+            <div style="border:none;" id="taskGrid"></div>
+        </div>        
+        <div style="overflow: hidden;">
+            <div style="border:none;" id="shiftGrid">
+            </div>
+        </div>
+        <div style="overflow: hidden;">
+            <div style="border:none;" id="shiftTaskGrid"></div>
+        </div>
+    </div>
+
+
+</body>
