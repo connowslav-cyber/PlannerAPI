@@ -1,6 +1,6 @@
 ﻿namespace PlannerAPI.Model
 {
-    public class User
+    public class users
     {
         public Guid guid { get; set; }
         public string login { get; set; }

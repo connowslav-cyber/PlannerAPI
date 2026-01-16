@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Configuration;
 using Npgsql;
+using PlannerAPI.Model;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading.Tasks;
 
 public class ConnectToDb
 {
-    private readonly string connectionString;
+    private readonly string connectionString = "Server=localhost;Port=5432;Database=Planner;User Id=postgres;Password=1;";
 
     public static int progress {get; set;} 
 
@@ -37,7 +38,75 @@ public class ConnectToDb
 
     }
 
-    public List<resource> GetResources()
+    public bool ValidateUser(string login, string password)
+    {
+        try
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = "SELECT COUNT(*) FROM users WHERE login = @login AND password = @password";
+
+                using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@login", login);
+                    command.Parameters.AddWithValue("@password", password);
+
+                    int count = Convert.ToInt32(command.ExecuteScalar());
+
+                    return count > 0;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            // Логирование ошибки
+            Console.WriteLine($"Ошибка при проверке пользователя: {ex.Message}");
+            return false;
+        }
+    }
+
+    public users GetUserByLogin(string login)
+    {
+        try
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = "SELECT guid, login, password FROM users WHERE login = @login";
+
+                using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@login", login);
+
+                    using (NpgsqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new users
+                            {
+                                guid = reader.GetGuid(0),
+                                login = reader.GetString(1),
+                                password = reader.GetString(2)
+                            };
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка при получении пользователя: {ex.Message}");
+        }
+
+        return null;
+    }
+
+
+
+        public List<resource> GetResources()
     {
         List<resource> resources = new List<resource>();
 
@@ -259,7 +328,6 @@ public class ConnectToDb
         if (rowsAffected>0) return true; else return false;
 
     }   
-
 
    public List<shift_task> GetShiftTasks()
    {

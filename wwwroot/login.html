@@ -13,7 +13,7 @@
         }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #ffffff;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -100,6 +100,13 @@
                 transform: translateY(0);
             }
 
+            .login-button:disabled {
+                background: #cccccc;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
         .footer-links {
             margin-top: 25px;
             display: flex;
@@ -124,6 +131,36 @@
             font-size: 14px;
             margin-top: 10px;
             min-height: 20px;
+            text-align: center;
+        }
+
+        .success-message {
+            color: #2ed573;
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+            text-align: center;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         @media (max-width: 480px) {
@@ -164,39 +201,125 @@
             </div>
 
             <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
 
-            <button type="submit" class="login-button">Войти</button>
+            <button type="submit" class="login-button" id="loginButton">
+                <span id="buttonText">Войти</span>
+                <div class="loading-spinner" id="loadingSpinner"></div>
+            </button>
         </form>
 
         <div class="footer-links">
-            <a href="#" onclick="alert('Функционал восстановления пароля находится в разработке')">Забыли пароль?</a>
-            <a href="#" onclick="alert('Функционал регистрации находится в разработке')">Регистрация</a>
+            <a href="#" onclick="showForgotPassword()">Забыли пароль?</a>
+            <a href="#" onclick="showRegisterForm()">Регистрация</a>
         </div>
     </div>
 
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
+        // Функция для показа/скрытия спиннера
+        function setLoading(isLoading) {
+            const button = document.getElementById('loginButton');
+            const buttonText = document.getElementById('buttonText');
+            const spinner = document.getElementById('loadingSpinner');
+
+            if (isLoading) {
+                button.disabled = true;
+                buttonText.style.display = 'none';
+                spinner.style.display = 'block';
+            } else {
+                button.disabled = false;
+                buttonText.style.display = 'block';
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Функция для показа сообщения
+        function showMessage(message, isError = true) {
+            const errorElement = document.getElementById('errorMessage');
+            const successElement = document.getElementById('successMessage');
+
+            if (isError) {
+                errorElement.textContent = message;
+                successElement.textContent = '';
+            } else {
+                successElement.textContent = message;
+                errorElement.textContent = '';
+            }
+        }
+
+        // Основная функция входа
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            const errorMessage = document.getElementById('errorMessage');
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
 
-            // Очищаем предыдущие ошибки
-            errorMessage.textContent = '';
-
-            // Простая валидация (без проверки на сервере)
-            if (!username.trim() || !password.trim()) {
-                errorMessage.textContent = 'Пожалуйста, заполните все поля';
+            // Валидация
+            if (!username || !password) {
+                showMessage('Пожалуйста, заполните все поля');
                 return;
             }
 
-            // Здесь можно добавить реальную проверку логина/пароля
-            // Для демонстрации просто переходим на index.html
-            window.location.href = 'index.html';
+            // Показываем спиннер
+            setLoading(true);
+            showMessage('');
+
+            try {
+                // Отправляем запрос на сервер
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Успешный вход
+                    showMessage('Успешный вход! Перенаправление...', false);
+
+                    // Сохраняем информацию о пользователе в localStorage
+                    if (data.user) {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                    }
+
+                    // Редирект на главную страницу
+                    setTimeout(() => {
+                        window.location.href = data.redirectUrl || '/index.html';
+                    }, 1000);
+                } else {
+                    // Ошибка входа
+                    showMessage(data.message || 'Ошибка входа');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showMessage('Ошибка соединения с сервером');
+            } finally {
+                // Скрываем спиннер
+                setLoading(false);
+            }
         });
 
-        // Дополнительная функция для демонстрации
+        // Функции для дополнительных форм (регистрация, восстановление пароля)
+        function showForgotPassword() {
+            const username = document.getElementById('username').value;
+            const message = username
+                ? `Функция восстановления пароля для пользователя "${username}" в разработке`
+                : 'Функция восстановления пароля в разработке';
+            alert(message);
+        }
+
+        function showRegisterForm() {
+            // Можно сделать модальное окно для регистрации
+            alert('Форма регистрации в разработке. Обратитесь к администратору.');
+        }
+
+        // Обработка клавиши Enter
         document.getElementById('username').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 document.getElementById('password').focus();
@@ -209,11 +332,19 @@
             }
         });
 
-        // Автозаполнение для демонстрации (удалите в реальном проекте)
+        // Проверяем авторизацию при загрузке страницы
         window.addEventListener('DOMContentLoaded', function() {
-            // Для удобства тестирования предзаполняем поля
-            document.getElementById('username').value = 'demo_user';
-            document.getElementById('password').value = 'password123';
+            // Если пользователь уже авторизован, перенаправляем на главную
+            const user = localStorage.getItem('user');
+            if (user) {
+                // Можно сделать запрос к серверу для проверки токена
+                // window.location.href = '/app.html';
+            }
+
+            // Для удобства тестирования - предзаполняем поля
+            // УДАЛИТЕ ЭТО В ПРОДАКШЕНЕ!
+            // document.getElementById('username').value = 'demo_user';
+            // document.getElementById('password').value = 'password123';
         });
     </script>
 </body>
