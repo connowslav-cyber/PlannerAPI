@@ -79,8 +79,8 @@
                 }
 
         .login-button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: #0070ff;
+            color: #ffffff;
             border: none;
             padding: 16px;
             border-radius: 10px;
@@ -177,8 +177,7 @@
 <body>
     <div class="login-container">
         <div class="logo">
-            <h1>Система планирования</h1>
-            <p>Войдите в свой аккаунт</p>
+            <h1>Вход</h1>
         </div>
 
         <form class="login-form" id="loginForm">
@@ -208,144 +207,123 @@
                 <div class="loading-spinner" id="loadingSpinner"></div>
             </button>
         </form>
-
+     
+        <!--
         <div class="footer-links">
             <a href="#" onclick="showForgotPassword()">Забыли пароль?</a>
             <a href="#" onclick="showRegisterForm()">Регистрация</a>
         </div>
+        -->
     </div>
 
-    <script>
-        // Функция для показа/скрытия спиннера
-        function setLoading(isLoading) {
-            const button = document.getElementById('loginButton');
-            const buttonText = document.getElementById('buttonText');
-            const spinner = document.getElementById('loadingSpinner');
+        <script>
+            function setLoading(isLoading) {
+                const button = document.getElementById('loginButton');
+                const buttonText = document.getElementById('buttonText');
+                const spinner = document.getElementById('loadingSpinner');
 
-            if (isLoading) {
-                button.disabled = true;
-                buttonText.style.display = 'none';
-                spinner.style.display = 'block';
-            } else {
-                button.disabled = false;
-                buttonText.style.display = 'block';
-                spinner.style.display = 'none';
-            }
-        }
-
-        // Функция для показа сообщения
-        function showMessage(message, isError = true) {
-            const errorElement = document.getElementById('errorMessage');
-            const successElement = document.getElementById('successMessage');
-
-            if (isError) {
-                errorElement.textContent = message;
-                successElement.textContent = '';
-            } else {
-                successElement.textContent = message;
-                errorElement.textContent = '';
-            }
-        }
-
-        // Основная функция входа
-        document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value.trim();
-
-            // Валидация
-            if (!username || !password) {
-                showMessage('Пожалуйста, заполните все поля');
-                return;
-            }
-
-            // Показываем спиннер
-            setLoading(true);
-            showMessage('');
-
-            try {
-                // Отправляем запрос на сервер
-                const response = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    // Успешный вход
-                    showMessage('Успешный вход! Перенаправление...', false);
-
-                    // Сохраняем информацию о пользователе в localStorage
-                    if (data.user) {
-                        localStorage.setItem('user', JSON.stringify(data.user));
-                    }
-
-                    // Редирект на главную страницу
-                    setTimeout(() => {
-                        window.location.href = data.redirectUrl || '/index.html';
-                    }, 1000);
+                if (isLoading) {
+                    button.disabled = true;
+                    buttonText.style.display = 'none';
+                    spinner.style.display = 'block';
                 } else {
-                    // Ошибка входа
-                    showMessage(data.message || 'Ошибка входа');
+                    button.disabled = false;
+                    buttonText.style.display = 'block';
+                    spinner.style.display = 'none';
                 }
-            } catch (error) {
-                console.error('Ошибка:', error);
-                showMessage('Ошибка соединения с сервером');
-            } finally {
-                // Скрываем спиннер
-                setLoading(false);
-            }
-        });
-
-        // Функции для дополнительных форм (регистрация, восстановление пароля)
-        function showForgotPassword() {
-            const username = document.getElementById('username').value;
-            const message = username
-                ? `Функция восстановления пароля для пользователя "${username}" в разработке`
-                : 'Функция восстановления пароля в разработке';
-            alert(message);
-        }
-
-        function showRegisterForm() {
-            // Можно сделать модальное окно для регистрации
-            alert('Форма регистрации в разработке. Обратитесь к администратору.');
-        }
-
-        // Обработка клавиши Enter
-        document.getElementById('username').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                document.getElementById('password').focus();
-            }
-        });
-
-        document.getElementById('password').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
-            }
-        });
-
-        // Проверяем авторизацию при загрузке страницы
-        window.addEventListener('DOMContentLoaded', function() {
-            // Если пользователь уже авторизован, перенаправляем на главную
-            const user = localStorage.getItem('user');
-            if (user) {
-                // Можно сделать запрос к серверу для проверки токена
-                // window.location.href = '/app.html';
             }
 
-            // Для удобства тестирования - предзаполняем поля
-            // УДАЛИТЕ ЭТО В ПРОДАКШЕНЕ!
-            // document.getElementById('username').value = 'demo_user';
-            // document.getElementById('password').value = 'password123';
-        });
-    </script>
-</body>
-</html>
+            function showMessage(message, isError = true) {
+                const errorElement = document.getElementById('errorMessage');
+                const successElement = document.getElementById('successMessage');
+
+                if (isError) {
+                    errorElement.textContent = message;
+                    successElement.textContent = '';
+                } else {
+                    successElement.textContent = message;
+                    errorElement.textContent = '';
+                }
+            }
+
+            document.getElementById('loginForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+
+                if (!username || !password) {
+                    showMessage('Пожалуйста, заполните все поля');
+                    return;
+                }
+
+                setLoading(true);
+                showMessage('');
+
+                try {
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        showMessage('Успешный вход!', false);
+
+                        if (data.user) {
+                            localStorage.setItem('user', JSON.stringify(data.user));
+                        }
+
+                        setTimeout(() => {
+                            window.location.href = data.redirectUrl || '/index.html';
+                        }, 1000);
+                    } else {
+                        showMessage(data.message || 'Ошибка входа');
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                    showMessage('Ошибка соединения с сервером');
+                } finally {
+                    setLoading(false);
+                }
+            });
+
+            function showForgotPassword() {
+                const username = document.getElementById('username').value;
+                const message = username
+                    ? `Функция восстановления пароля для пользователя "${username}" в разработке`
+                    : 'Функция восстановления пароля в разработке';
+                alert(message);
+            }
+
+            function showRegisterForm() {
+                alert('Форма регистрации в разработке. Обратитесь к администратору.');
+            }
+
+            document.getElementById('username').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('password').focus();
+                }
+            });
+
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                }
+            });
+
+            window.addEventListener('DOMContentLoaded', function() {
+                const user = localStorage.getItem('user');
+                if (user) {
+                }
+            });
+        </script>
+    </body>
+    </html>

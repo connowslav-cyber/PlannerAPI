@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace PlannerApi.Controllers;
 
@@ -16,7 +15,6 @@ public class AuthController : ControllerBase
         _db = new ConnectToDb();
     }
 
-    // POST: api/auth/login
     [HttpPost("login")]
     public IActionResult Login([FromBody] LoginRequest request)
     {
@@ -27,26 +25,24 @@ public class AuthController : ControllerBase
                 return BadRequest(new { success = false, message = "Логин и пароль обязательны" });
             }
 
-            // Проверяем пользователя в базе данных
             bool isValid = _db.ValidateUser(request.Username, request.Password);
 
             if (isValid)
             {
-                // Получаем информацию о пользователе
                 var user = _db.GetUserByLogin(request.Username);
 
-                // Здесь можно создать JWT токен или сессию
-                // Для простоты возвращаем успех и перенаправление
+                var userResponse = new
+                {
+                    id = user?.guid,
+                    login = user?.login
+                };
+
                 return Ok(new
                 {
                     success = true,
                     message = "Успешный вход",
-                    redirectUrl = "/index.html",
-                    user = new
-                    {
-                        id = user.guid,
-                        login = user.login
-                    }
+                    redirectUrl = "/",
+                    user = userResponse
                 });
             }
             else
@@ -69,26 +65,19 @@ public class AuthController : ControllerBase
         }
     }
 
-    // GET: api/auth/check (проверка авторизации)
     [HttpGet("check")]
     public IActionResult CheckAuth()
     {
-        // Здесь можно проверить токен или сессию
-        // Пока возвращаем false
-        return Ok(new { isAuthenticated = false });
+        return Ok(new
+        {
+            isAuthenticated = false,
+            timestamp = DateTime.UtcNow
+        });
     }
 }
 
-// Модели для запросов
 public class LoginRequest
 {
     public string Username { get; set; }
     public string Password { get; set; }
-}
-
-public class RegisterRequest
-{
-    public string Username { get; set; }
-    public string Password { get; set; }
-    public string ConfirmPassword { get; set; }
 }

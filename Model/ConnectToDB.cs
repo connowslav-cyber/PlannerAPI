@@ -4,6 +4,7 @@ using PlannerAPI.Model;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading.Tasks;
+using cache = BCrypt.Net.BCrypt;
 
 public class ConnectToDb
 {
@@ -38,7 +39,7 @@ public class ConnectToDb
 
     }
 
-    public bool ValidateUser(string login, string password)
+    public bool ValidateUser(string login, string securepassword)
     {
         try
         {
@@ -46,22 +47,27 @@ public class ConnectToDb
             {
                 connection.Open();
 
-                string query = "SELECT COUNT(*) FROM users WHERE login = @login AND password = @password";
+                string query = "SELECT securepassword FROM users WHERE login = @login";
 
                 using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
                 {
                     command.Parameters.AddWithValue("@login", login);
-                    command.Parameters.AddWithValue("@password", password);
 
-                    int count = Convert.ToInt32(command.ExecuteScalar());
+                    var result = command.ExecuteScalar();
 
-                    return count > 0;
+                    if (result == null || result == DBNull.Value)
+                    {
+                        return false;
+                    }
+
+                    string storedHash = result.ToString();
+
+                    return cache.Verify(securepassword, storedHash);
                 }
             }
         }
         catch (Exception ex)
         {
-            // Логирование ошибки
             Console.WriteLine($"Ошибка при проверке пользователя: {ex.Message}");
             return false;
         }
@@ -75,7 +81,7 @@ public class ConnectToDb
             {
                 connection.Open();
 
-                string query = "SELECT guid, login, password FROM users WHERE login = @login";
+                string query = "SELECT guid, login, securepassword FROM users WHERE login = @login";
 
                 using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
                 {
@@ -89,7 +95,6 @@ public class ConnectToDb
                             {
                                 guid = reader.GetGuid(0),
                                 login = reader.GetString(1),
-                                password = reader.GetString(2)
                             };
                         }
                     }
@@ -103,8 +108,6 @@ public class ConnectToDb
 
         return null;
     }
-
-
 
         public List<resource> GetResources()
     {
@@ -442,12 +445,12 @@ public class ConnectToDb
     {
         foreach (var tasks in tasksperm)
         {
-            if (stop) break;// передали сигнал остановки выходим
+            if (stop) break;
 
             progress=(int)(curperm++*100/totalCount);              
 
             var shift_tasks=new List<shift_task>();
-            var time_ins=DateTime.UtcNow; //у всех объектов будет одинаковый тайм инс                
+            var time_ins=DateTime.UtcNow;             
             var idle_dur_current=0;
             var tasksqty_current=0;  
                 
@@ -462,12 +465,9 @@ public class ConnectToDb
                     idle_dur_current=idle_dur_current+shift_task.idle_dur;
                     tasksqty_current++;
                 }
-                
-                //if (idle_dur_best>0 && (idle_dur_current>idle_dur_best && tasksqty_current<=tasksqty_best )) break; //нет смысла продолжать если уже превышен прошлый результат
             }
 
             if (tasksqty_current>tasksqty_best || (tasksqty_current==tasksqty_best && idle_dur_current<idle_dur_best)) {
-                //запишем результат в бд
                 ClearShiftTasks();
                 foreach (var st in shift_tasks) PutShiftTask(st);  
                 idle_dur_best=idle_dur_current;
@@ -483,13 +483,13 @@ public class ConnectToDb
 
         for (long i = start; i < end; i++)
         {
-            if (stop) break;// передали сигнал остановки выходим
+            if (stop) break;
 
             if (i >= totalCount) break;
       
 
             var shift_tasks=new List<shift_task>();
-            var time_ins=DateTime.UtcNow; //у всех объектов будет одинаковый тайм инс                
+            var time_ins=DateTime.UtcNow;            
             var idle_dur_current=0;
             var tasksqty_current=0;  
                 
@@ -504,14 +504,11 @@ public class ConnectToDb
                     idle_dur_current=idle_dur_current+shift_task.idle_dur;
                     tasksqty_current++;
                 }
-                
-                //if (idle_dur_best>0 && (idle_dur_current>idle_dur_best && tasksqty_current<=tasksqty_best )) break; //нет смысла продолжать если уже превышен прошлый результат
             }
 
             lock (lockObject)
             {
                 if (tasksqty_current>tasksqty_best || (tasksqty_current==tasksqty_best && idle_dur_current<idle_dur_best)) {
-                    //запишем результат в бд
                     while (isWriting) Monitor.Wait(lockObject);   
                     isWriting = true;             
                     ClearShiftTasks();
@@ -537,36 +534,29 @@ public class ConnectToDb
         foreach (var shift in shifts){
             cur_shift=shift_time_free.First(x => x.uid == shift.uid);
             if (cur_shift.time_free==null) cur_shift.time_free=shift.time_start;
-            //проверяем либо время начала заказа между смены либо время конца заказа
             if ((shift.time_start<=task.time_pref_start && task.time_pref_start<=shift.time_finish) || (shift.time_start<=task.time_pref_finish && task.time_pref_finish<=shift.time_finish) ) {
-                //здесь та же проверка только с временем свободы смены которая постепенно меняется
                 if((cur_shift.time_free<=task.time_pref_start && task.time_pref_start<=shift.time_finish) || (cur_shift.time_free<=task.time_pref_finish && task.time_pref_finish<=shift.time_finish) ){
-                    //начинаем работу с момента освобождения смены но если окно заказа начинается позже тогда стартуем с окна заказа(получаем простой)
-                    work_start = cur_shift.time_free;//shift.time_free;
+                    work_start = cur_shift.time_free;
                     if (task.time_pref_start>=cur_shift.time_free) work_start=task.time_pref_start;
                         
-                    //если расч время начала работы плюс дюрейшн не уходит за окно заказа и смены тогда планируем
                     if((work_start+TimeSpan.FromSeconds(task.duration)<=task.time_pref_finish) && (work_start+TimeSpan.FromSeconds(task.duration)<=shift.time_finish)){
-                        shift_task=new shift_task();
-                        // shift_task.time_ins=time_ins;                        
+                        
                         shift_task.shift_id=shift.uid;
                         shift_task.task_id=task.uid;
 
                         shift_task.time_sched_start=work_start;
                         shift_task.time_sched_finish=work_start+TimeSpan.FromSeconds(task.duration);
-                        //запоминаем сколько было секунд простоя наш главный параметр оптимизации
 
                         shift_task.idle_dur=(int)((work_start.Value-cur_shift.time_free.Value).TotalSeconds);  
                         
                         if(shift_task.idle_dur<0) {
                             asincerrors++;
-                            break; //проверка на валидность работы многопоточности 
+                            break;
                         }
-
-                        //смещаем время свободы смены после выполнения заказа                                                            
+                                                            
                         cur_shift.time_free=work_start+TimeSpan.FromSeconds(task.duration);
 
-                        break;//разместили таск выходим из цикла по шифтам идем к следующему таску
+                        break;
 
                     }
                 }
@@ -595,20 +585,19 @@ public class ConnectToDb
             if (!sinc) taskpermar=tasksperm.ToArray();
 
 
-            var shiftsperm = new List<List<shift>>();//GetPermutations(shifts); 
+            var shiftsperm = new List<List<shift>>();
 
-            shiftsperm.Add(shifts);//сначала по дате начала смены
-            shiftsperm.Add(shifts.OrderBy(obj => obj.time_finish).ToList());//потом по дате конца
-            shiftsperm.Add(shifts.OrderBy(obj => (obj.time_finish-obj.time_start)).ToList());//потом самые короткие вначале
-            shiftsperm.Add(shifts.OrderByDescending(obj => (obj.time_finish-obj.time_start)).ToList());//потом самые длинные вначале            
+            shiftsperm.Add(shifts);
+            shiftsperm.Add(shifts.OrderBy(obj => obj.time_finish).ToList());
+            shiftsperm.Add(shifts.OrderBy(obj => (obj.time_finish-obj.time_start)).ToList());
+            shiftsperm.Add(shifts.OrderByDescending(obj => (obj.time_finish-obj.time_start)).ToList());       
 
 
-            //long permqty=shiftsperm.Count();//CalculateFactorial(shifts.Count);
             totalCount=CalculateFactorial(tasks.Count);
             if (sinc) totalCount=totalCount*shiftsperm.Count;
 
             int partitionCount = 8;
-            long partitionSize = totalCount / partitionCount; // Calculate the size of each partition
+            long partitionSize = totalCount / partitionCount;
 
             long startIndex = 0;
             long endIndex = partitionSize;
@@ -642,16 +631,13 @@ public class ConnectToDb
 
             curperm=1;
 
-            //Parallel.ForEach(shiftsperm, (shift1, loopState) =>{
             foreach (var shifts1 in shiftsperm) {
 
                 if (stop) break;
 
-                //curperm=curperm++;
-                
                 if (sinc) Process(tasksperm, shifts1);
                 else
-                {// Process each partition in parallel using Parallel.Invoke
+                {
                     Parallel.Invoke(
                         () => ProcessPartition(taskpermar, shifts1, startIndex, endIndex),
                         () => ProcessPartition(taskpermar, shifts1, startIndex1, endIndex1),
@@ -663,9 +649,9 @@ public class ConnectToDb
                         () => ProcessPartition(taskpermar, shifts1, startIndex7, totalCount)                                                                                                                        
                     );           
                 }     
-                if (!sinc) progress=(int)(curperm++*100/shiftsperm.Count());  //для несинхрона прогрес можно считать только по шифтам
+                if (!sinc) progress=(int)(curperm++*100/shiftsperm.Count());
 
-            }//);
+            }
 
         });
     }
